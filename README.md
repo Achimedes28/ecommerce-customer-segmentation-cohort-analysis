@@ -30,11 +30,11 @@ The CAC increase comes from the brief, not from the data. The dataset itself has
 
 ![Cohort retention heatmap](visualizations/01_cohort_retention_heatmap.png)
 
-Across the 24 monthly cohorts that have a month-1 value, on average only **21%** of customers bought again in the month after their first order. Retention then stays roughly flat around 20% for the next few months and settles at about 15 to 18% by month 6 to 12.
+Across the 23 monthly cohorts from January 2010 onward that have a month-1 value, on average only **21%** of customers bought again in the month after their first order. Retention stays around 20% for months 2 to 4 and then drifts down to about 13 to 17% between month 6 and month 12.
 
 So the biggest loss happens right after the first order. Customers who make it past the first few months tend to keep buying.
 
-One exception: the December 2009 cohort retains much better (35% in month 1, 38% in month 12). This is most likely because the data starts in December 2009, so that "cohort" includes existing customers who had been buying before the data begins. I excluded it when reading the general pattern.
+One exception: the December 2009 cohort retains much better (35% in month 1, 38% in month 12). This is most likely because the data starts in December 2009, so that "cohort" includes existing customers who had been buying before the data begins. It is left out of the averages above.
 
 ### 2. A small group of customers brings in most of the revenue
 

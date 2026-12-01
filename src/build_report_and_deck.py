@@ -43,9 +43,11 @@ def mean_ret(month, exclude_first=False):
     return data[str(month)].dropna().mean() * 100
 
 
-m1 = mean_ret(1)
-m1_n = int(ret["1"].notna().sum())
-m6, m12 = mean_ret(6), mean_ret(12)
+# The December 2009 cohort is left out of the averages: the data starts that month, so it mixes in
+# customers who were already buying before (see LIMITATIONS).
+m1 = mean_ret(1, exclude_first=True)
+m1_n = int(ret["1"].iloc[1:].notna().sum())
+m6, m12 = mean_ret(6, exclude_first=True), mean_ret(12, exclude_first=True)
 first_cohort = ret.iloc[0]
 champ, loyal, risk = seg.loc["Champions"], seg.loc["Loyal Customers"], seg.loc["At Risk"]
 top2_cust = champ.pct_customers + loyal.pct_customers
@@ -59,7 +61,7 @@ def gbp(v):
 
 FINDINGS = [
     ("Most customers do not come back in the first month",
-     f"Across the {m1_n} cohorts with a month-1 value, on average only {m1:.0f}% of new customers bought again in "
+     f"Across the {m1_n} cohorts from January 2010 onward that have a month-1 value, on average only {m1:.0f}% of new customers bought again in "
      f"the month after their first order. Retention stays near 20% for the next few months and is about "
      f"{m6:.0f}% at month 6 and {m12:.0f}% at month 12. The largest loss happens right after the first order."),
     ("A small group of customers brings in most of the revenue",
@@ -92,7 +94,8 @@ LIMITATIONS = [
     "The 25% CAC increase comes from the project brief, not from the data.",
     "Rows without a customer ID (about a quarter of the raw data) are excluded; revenue covers identified customers only.",
     "The December 2009 cohort retains much better than the rest (" + f"{first_cohort['1']*100:.0f}% in month 1) because "
-    "the data starts that month, so it includes customers who were already buying before.",
+    "the data starts that month, so it includes customers who were already buying before. It is left out of the "
+    "retention averages.",
     "The data ends on 9 December 2011, so recent cohorts have only a few months of history.",
     "RFM segments depend on the chosen score thresholds; different cut-offs would move some customers between segments.",
 ]
