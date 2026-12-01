@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Customer_Retention"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "bfe3ffcb-6c94-509f-bf50-016c5411ee4e"
+  }
+}

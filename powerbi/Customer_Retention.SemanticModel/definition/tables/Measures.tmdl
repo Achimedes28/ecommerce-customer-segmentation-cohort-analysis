@@ -1,0 +1,77 @@
+table Measures
+	lineageTag: d5e38d7d-c639-53e3-996d-4db264ddc4d6
+
+	/// Number of customers in the current filter.
+	measure 'Customers' = COUNTROWS ( Customers )
+		formatString: #,0
+		lineageTag: a2ba64a2-9ba4-5324-b65f-63c9319fa7f6
+
+	/// Total spend of the customers in the current filter.
+	measure 'Revenue' = SUM ( Customers[Spend] )
+		formatString: \£#,0
+		lineageTag: 88a39a94-9784-5b93-b869-8c9fa2c3f677
+
+	/// Share of all customers.
+	measure '% of Customers' = DIVIDE ( [Customers], CALCULATE ( [Customers], REMOVEFILTERS ( Segments ), REMOVEFILTERS ( Customers[Segment] ) ) )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: e276fcd5-dcd9-5f73-b7ac-24122a78bda1
+
+	/// Share of all revenue.
+	measure '% of Revenue' = DIVIDE ( [Revenue], CALCULATE ( [Revenue], REMOVEFILTERS ( Segments ), REMOVEFILTERS ( Customers[Segment] ) ) )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 8af398d4-27a7-510c-b7a1-e152fe79f1a5
+
+	/// Average number of orders per customer.
+	measure 'Avg Orders' = AVERAGE ( Customers[Orders] )
+		formatString: #,0.0
+		lineageTag: a9f36e88-9ce1-5111-94d5-87570c4e8596
+
+	/// Average recency in days.
+	measure 'Avg Days Since Last Order' = AVERAGE ( Customers[Days Since Last Order] )
+		formatString: #,0
+		lineageTag: d1e68324-038e-5aaf-829e-ca010dfd7dd6
+
+	/// Average spend per customer.
+	measure 'Avg Spend' = AVERAGE ( Customers[Spend] )
+		formatString: \£#,0
+		lineageTag: a9f70251-0125-55a9-90d8-6e98e8eef386
+
+	/// Revenue share of Champions and Loyal Customers.
+	measure 'Top 2 Segments Revenue Share' = CALCULATE ( [% of Revenue], Segments[Segment] IN { "Champions", "Loyal Customers" } )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 7649f55a-156d-56da-bb96-3d32a8702c26
+
+	/// Retention rate of the cohort and month in context (simple average when several cells are combined).
+	measure 'Retention' = AVERAGE ( Cohorts[Retention Rate] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: f126ff78-daeb-5b1c-a2ef-fe3c905123cd
+
+	/// Simple average of cohort retention rates, leaving out the partial Dec 2009 cohort.
+	measure 'Avg Retention' = CALCULATE ( AVERAGE ( Cohorts[Retention Rate] ), Cohorts[Partial First Cohort] = FALSE () )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 96b7f859-7654-55d9-8fde-922149e608d3
+
+	/// Average share of a cohort that ordered again in the month after the first order (Dec 2009 cohort left out).
+	measure 'Avg Month-1 Retention' = CALCULATE ( [Avg Retention], Cohorts[Months Since First Order] = 1 )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 218e823a-3097-526f-a7ca-53823f4c1291
+
+	column Value
+		dataType: string
+		lineageTag: e6da151d-0b56-5fb7-a82b-bd10bfed005f
+		summarizeBy: none
+		sourceColumn: Value
+		isHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Value = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

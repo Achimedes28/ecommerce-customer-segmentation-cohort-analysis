@@ -1,0 +1,6 @@
+/// Root folder of this repository (the folder that contains Data\ and metrics\). Must end with a backslash.
+expression RepoFolder = "C:\ecommerce-customer-segmentation-cohort-analysis\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: bcef35e2-9d82-5dad-8ecc-8dbacfdc70a5
+
+	annotation PBI_ResultType = Text
+

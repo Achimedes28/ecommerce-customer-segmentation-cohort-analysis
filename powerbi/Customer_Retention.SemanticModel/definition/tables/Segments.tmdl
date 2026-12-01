@@ -1,0 +1,33 @@
+/// Segment list with a fixed display order (by revenue).
+table Segments
+	lineageTag: 7e3d4296-3f6c-55a3-a6c2-a0839250f270
+
+	column Segment
+		dataType: string
+		lineageTag: 8eb1d51e-b437-572b-a9c5-e73683a637df
+		summarizeBy: none
+		sourceColumn: Segment
+		sortByColumn: 'Segment Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Segment Order'
+		dataType: int64
+		formatString: 0
+		lineageTag: 4bbc641d-e0a9-5c1a-8a0e-f5b2ff02108d
+		summarizeBy: none
+		sourceColumn: Segment Order
+		isHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Segments = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Segment = text, #"Segment Order" = Int64.Type], {{"Champions", 1}, {"Loyal Customers", 2}, {"At Risk", 3}, {"Hibernating", 4}, {"Potential Loyalists", 5}, {"Lost", 6}, {"New / Recent Customers", 7}})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

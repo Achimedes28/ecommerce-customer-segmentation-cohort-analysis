@@ -7,7 +7,7 @@ The project follows a case brief ([`Project Brief - Customer Lifetime Value & Re
 1. How many new customers come back after their first purchase, and when do most of them stop buying?
 2. Which customer groups generate most of the revenue, and which groups are worth a retention or win-back effort?
 
-**Tools:** SQL (SQLite), Python (pandas, seaborn), Tableau
+**Tools:** SQL (SQLite), Python (pandas, seaborn), Power BI (Power Query), Tableau
 
 ## Data
 
@@ -23,6 +23,12 @@ Cleaning steps:
 - Calculated `total_sales = quantity * unit_price`
 
 The CAC increase comes from the brief, not from the data. The dataset itself has no marketing spend, acquisition channel or margin data, so this analysis looks at customer behaviour and revenue only, not at campaign cost or profit.
+
+## Power BI dashboard
+
+Two pages: segment overview and cohort retention. Open [`powerbi/Customer_Retention.pbip`](powerbi/) in Power BI Desktop; setup steps are in the [Power BI guide](powerbi/README.md).
+
+![Power BI dashboard: overview](powerbi/preview/01_overview.png)
 
 ## Findings
 
@@ -91,9 +97,11 @@ These are directional, since the data does not include cost or campaign results.
 ├── src/
 │   ├── etl_pipeline.py                        cleaning, cohorts, RFM scoring, SQLite database
 │   ├── generate_minimalist_visualizations.py  charts in visualizations/
+│   ├── render_powerbi_preview.py              static previews of the Power BI pages
 │   └── build_report_and_deck.py               PDF report and PPTX deck, all figures read from metrics/
 ├── metrics/                                   cohort retention rates, cohort sizes, RFM summary
 ├── visualizations/                            charts used in this README
+├── powerbi/                                   Power BI project (.pbip), theme, page previews, setup guide
 ├── tableau/online_retail_analytics.tds        Tableau data source for the SQLite database
 ├── presentations/                             executive presentation (PPTX)
 ├── reports/                                   executive report (PDF)

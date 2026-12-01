@@ -1,0 +1,4 @@
+relationship 0e3a7894-ff29-5ab7-81cc-2cee2137c127
+	fromColumn: Customers.Segment
+	toColumn: Segments.Segment
+

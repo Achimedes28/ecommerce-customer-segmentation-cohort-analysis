@@ -1,0 +1,91 @@
+/// One row per first-order month (cohort) and months since first order, unpivoted from metrics/cohort_user_counts.csv.
+table Cohorts
+	lineageTag: 69dafe7f-ad9e-5d1a-a1d5-a8f1ea61d9dc
+
+	column 'Cohort Month'
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: dfa809de-4fa6-554c-a7bb-8f169b7585e3
+		summarizeBy: none
+		sourceColumn: Cohort Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cohort
+		dataType: string
+		lineageTag: 5bce00b6-1a95-53fb-8948-15985486086b
+		summarizeBy: none
+		sourceColumn: Cohort
+		sortByColumn: 'Cohort Month'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Months Since First Order'
+		dataType: int64
+		formatString: 0
+		lineageTag: 9571a83c-64f7-5bf0-8406-fbeeda97f60f
+		summarizeBy: none
+		sourceColumn: Months Since First Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Active Customers'
+		dataType: int64
+		formatString: #,0
+		lineageTag: b1d30a5b-94c4-5830-b063-68ca8d496ef2
+		summarizeBy: sum
+		sourceColumn: Active Customers
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Cohort Size'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 27ba48d6-5f95-55fb-b1b3-72a00945c351
+		summarizeBy: sum
+		sourceColumn: Cohort Size
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Retention Rate'
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 83f32f68-cea5-5d1d-b26a-c0dda258491d
+		summarizeBy: average
+		sourceColumn: Retention Rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Partial First Cohort'
+		dataType: boolean
+		lineageTag: 023dc275-90e3-5a02-838a-87d9f077c5a0
+		summarizeBy: none
+		sourceColumn: Partial First Cohort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Cohorts = m
+		mode: import
+		source =
+				let
+				    // Dec 2009 is the first month in the data, so that cohort also contains customers who were buying before.
+				    // The retention averages leave it out (Partial First Cohort = true).
+				    Source = Csv.Document(File.Contents(RepoFolder & "metrics\cohort_user_counts.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Unpivoted = Table.UnpivotOtherColumns(Promoted, {"cohort_month"}, "Months Since First Order", "Active Customers"),
+				    NonEmpty = Table.SelectRows(Unpivoted, each [Active Customers] <> ""),
+				    Typed = Table.TransformColumnTypes(NonEmpty, {{"cohort_month", type date}, {"Months Since First Order", Int64.Type}, {"Active Customers", type number}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"cohort_month", "Cohort Month"}}),
+				    WholeCount = Table.TransformColumnTypes(Renamed, {{"Active Customers", Int64.Type}}),
+				    Sizes = Table.RenameColumns(Table.SelectColumns(Table.SelectRows(WholeCount, each [Months Since First Order] = 0), {"Cohort Month", "Active Customers"}), {{"Active Customers", "Cohort Size"}}),
+				    Joined = Table.NestedJoin(WholeCount, {"Cohort Month"}, Sizes, {"Cohort Month"}, "S", JoinKind.LeftOuter),
+				    Expanded = Table.ExpandTableColumn(Joined, "S", {"Cohort Size"}),
+				    Rate = Table.AddColumn(Expanded, "Retention Rate", each [Active Customers] / [Cohort Size], type number),
+				    Label = Table.AddColumn(Rate, "Cohort", each Date.ToText([Cohort Month], "yyyy-MM", "en-US"), type text),
+				    Partial = Table.AddColumn(Label, "Partial First Cohort", each [Cohort Month] = #date(2009, 12, 1), type logical),
+				    Final = Table.TransformColumnTypes(Partial, {{"Cohort Month", type datetime}, {"Cohort Size", Int64.Type}})
+				in
+				    Final
+
+	annotation PBI_ResultType = Table
+

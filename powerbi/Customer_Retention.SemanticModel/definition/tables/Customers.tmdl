@@ -1,0 +1,102 @@
+/// One row per customer from Data/customers_rfm_segmented.csv (RFM scores and segment, reference date 10 Dec 2011).
+table Customers
+	lineageTag: e745ead9-ce37-52a3-9be5-b5c546b3dfc4
+
+	column 'Customer ID'
+		dataType: string
+		lineageTag: 538bdd8a-6c40-507d-a0d5-954a812df8e9
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Days Since Last Order'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 29180b81-2598-5f39-9f8a-bccfeb055862
+		summarizeBy: average
+		sourceColumn: recency_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orders
+		dataType: int64
+		formatString: #,0
+		lineageTag: f7195660-2a4f-5b38-87c7-0f3d1fbea2a6
+		summarizeBy: sum
+		sourceColumn: frequency
+
+		annotation SummarizationSetBy = Automatic
+
+	column Spend
+		dataType: double
+		formatString: \£#,0
+		lineageTag: 0068297c-c930-54b0-a7cf-3ce8d4c7ef9d
+		summarizeBy: sum
+		sourceColumn: monetary_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: 05fe17c6-323d-5e32-99d7-57473117eb11
+		summarizeBy: none
+		sourceColumn: country
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'R Score'
+		dataType: int64
+		formatString: 0
+		lineageTag: b3ae5a0d-1e1e-5c3d-9293-6b480eb94eb6
+		summarizeBy: none
+		sourceColumn: r_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'F Score'
+		dataType: int64
+		formatString: 0
+		lineageTag: d7b11d9b-998e-5964-9341-b52b7e244294
+		summarizeBy: none
+		sourceColumn: f_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'M Score'
+		dataType: int64
+		formatString: 0
+		lineageTag: 77856540-b765-5e50-a5d6-18bce0243882
+		summarizeBy: none
+		sourceColumn: m_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'RFM Score'
+		dataType: string
+		lineageTag: 7f59cb17-7487-53e5-9401-34c10ae0f516
+		summarizeBy: none
+		sourceColumn: rfm_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column Segment
+		dataType: string
+		lineageTag: 5baed5d7-5ec3-5add-a9b9-ceb91c91b125
+		summarizeBy: none
+		sourceColumn: segment
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Customers = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(RepoFolder & "Data\customers_rfm_segmented.csv"), [Delimiter = ",", Columns = 10, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"customer_id", type text}, {"recency_days", Int64.Type}, {"frequency", Int64.Type}, {"monetary_value", type number}, {"country", type text}, {"r_score", Int64.Type}, {"f_score", Int64.Type}, {"m_score", Int64.Type}, {"rfm_score", type text}, {"segment", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+
